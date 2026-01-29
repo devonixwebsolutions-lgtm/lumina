@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neolense | Premium Eyewear</title>
+    <!-- Fonts: Syne (Funky/Artistic) and Inter (Clean/Modern) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* =========================================
+           1. VARIABLES & BASE STYLES
+           ========================================= */
+        :root {
+            --color-bg: #050505;
+            --color-bg-secondary: #111111;
+            --color-text-main: #ffffff;
+            --color-text-muted: #888888;
+            /* FUNKY ACCENT: Electric Lime */
+            --color-accent: #ccff00; 
+            --color-accent-hover: #b3e600;
+            
+            --font-display: 'Syne', sans-serif;
+            --font-body: 'Inter', sans-serif;
+            
+            --transition-speed: 0.6s;
+            --container-width: 1300px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            cursor: none; /* Hide default cursor for custom one */
+        }
+
+        body {
+            background-color: var(--color-bg);
+            color: var(--color-text-main);
+            font-family: var(--font-body);
+            line-height: 1.6;
+            overflow-x: hidden;
+            transition: transform 0.1s linear; /* For skew effect */
+        }
+
+        a { text-decoration: none; color: inherit; }
+        ul { list-style: none; }
+        img { width: 100%; display: block; }
+
+        /* Custom Cursor */
+        .cursor-dot,
+        .cursor-outline {
+            position: fixed;
+            top: 0;
+            left: 0;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            z-index: 9999;
+            pointer-events: none;
+        }
+
+        .cursor-dot {
+            width: 8px;
+            height: 8px;
+            background-color: var(--color-accent);
+        }
+
+        .cursor-outline {
+            width: 40px;
+            height: 40px;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            transition: width 0.2s, height 0.2s, background-color 0.2s;
+        }
+
+        body:hover .cursor-outline.hovered {
+            width: 60px;
+            height: 60px;
+            background-color: rgba(204, 255, 0, 0.1);
+            border-color: var(--color-accent);
+        }
+
+        /* Grainy Texture Overlay */
+        .noise-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9000;
+            opacity: 0.05;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+        }
+
+        /* Typography */
+        h1, h2, h3 {
+            font-family: var(--font-display);
+            font-weight: 800;
+            text-transform: uppercase;
+            line-height: 0.9;
+            letter-spacing: -1px;
+        }
+
+        h1 { font-size: clamp(3rem, 8vw, 7rem); }
+        h2 { font-size: clamp(2rem, 5vw, 4rem); margin-bottom: 2rem; }
+        p { color: var(--color-text-muted); font-size: 1.1rem; }
+
+        .container {
+            max-width: var(--container-width);
+            margin: 0 auto;
+            padding: 0 40px;
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-block;
+            padding: 15px 40px;
+            font-family: var(--font-display);
+            font-weight: 700;
+            text-transform: uppercase;
+            border: 1px solid var(--color-text-main);
+            color: var(--color-text-main);
+            position: relative;
+            overflow: hidden;
+            transition: color 0.4s;
+            z-index: 1;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background-color: var(--color-accent);
+            transition: transform 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+            z-index: -1;
+            transform: skewX(-20deg);
+        }
+
+        .btn:hover::before {
+            transform: skewX(-20deg) translateX(100%);
+        }
+
+        .btn:hover {
+            color: #000;
+            border-color: var(--color-accent);
+        }
+
+        /* =========================================
+           2. NAVIGATION
+           ========================================= */
+        .navbar {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            padding: 25px 0;
+            z-index: 1000;
+            transition: all 0.3s;
+            mix-blend-mode: difference;
+        }
+
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-family: var(--font-display);
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: #ffffff;
+            letter-spacing: 2px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 50px;
+        }
+
+        .nav-link {
+            font-family: var(--font-display);
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 0.9rem;
+            position: relative;
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background-color: var(--color-accent);
+            transform: scaleX(0);
+            transform-origin: right;
+            transition: transform 0.4s;
+        }
+
+        .nav-link:hover::after, .nav-link.active::after {
+            transform: scaleX(1);
+            transform-origin: left;
+        }
+
+        /* =========================================
+           3. ANIMATIONS & SCROLL EFFECTS
+           ========================================= */
+        
+        /* Page Transitions */
+        .page-view {
+            display: none;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+
+        .page-view.active {
+            display: block;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Reveal on Scroll Class */
+        .reveal-on-scroll {
+            opacity: 0;
+            transform: translateY(80px);
+            transition: all 1s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .reveal-on-scroll.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Staggered Text Reveal (Word by Word) */
+        .split-text span {
+            display: inline-block;
+            opacity: 0;
+            transform: translateY(100%) rotate(5deg);
+            transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.8s;
+        }
+        
+        .split-text.visible span {
+            opacity: 1;
+            transform: translateY(0) rotate(0deg);
+        }
+
+        /* Marquee (Scrolling Text) */
+        .marquee-container {
+            width: 100%;
+            overflow: hidden;
+            background-color: var(--color-accent);
+            padding: 15px 0;
+            transform: rotate(-2deg) scale(1.05);
+            margin: 50px 0;
+        }
+
+        .marquee-content {
+            display: flex;
+            white-space: nowrap;
+            animation: marquee 20s linear infinite;
+        }
+
+        .marquee-item {
+            font-family: var(--font-display);
+            font-weight: 800;
+            text-transform: uppercase;
+            font-size: 1.5rem;
+            color: #000;
+            margin-right: 50px;
+        }
+
+        @keyframes marquee {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        /* =========================================
+           4. HOME PAGE
+           ========================================= */
+        .hero {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+            margin-top: -80px;
+        }
+
+        .hero-bg-img {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 120%; /* Allow parallax movement */
+            object-fit: cover;
+            opacity: 0.6;
+            z-index: -1;
+            filter: grayscale(100%) contrast(1.2);
+        }
+
+        .hero-content {
+            text-align: center;
+            z-index: 2;
+            mix-blend-mode: exclusion;
+        }
+
+        .hero h1 {
+            margin-bottom: 20px;
+            color: #fff;
+        }
+
+        /* Product Grid - Funky Cards */
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 20px;
+            padding: 40px 0;
+        }
+
+        .product-card {
+            background-color: var(--color-bg-secondary);
+            position: relative;
+            overflow: hidden;
+            border: 1px solid #222;
+            transition: transform 0.4s;
+        }
+
+        .product-card:hover {
+            transform: translateY(-10px);
+            border-color: var(--color-accent);
+        }
+
+        .product-img-wrap {
+            height: 400px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .product-img-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.6s cubic-bezier(0.33, 1, 0.68, 1);
+            filter: grayscale(100%);
+        }
+
+        .product-card:hover img {
+            transform: scale(1.1);
+            filter: grayscale(0%);
+        }
+
+        .product-details {
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid #222;
+        }
+
+        .add-btn {
+            background: none;
+            border: none;
+            color: var(--color-accent);
+            font-family: var(--font-display);
+            font-weight: 700;
+            text-transform: uppercase;
+            opacity: 0;
+            transform: translateX(-10px);
+            transition: all 0.3s;
+        }
+
+        .product-card:hover .add-btn {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        /* =========================================
+           5. ABOUT & CONTACT
+           ========================================= */
+        .split-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            min-height: 80vh;
+        }
+
+        .text-block {
+            padding: 100px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            border-right: 1px solid #222;
+        }
+
+        .image-block {
+            height: 100%;
+            min-height: 600px;
+            background-size: cover;
+            background-position: center;
+            transition: transform 0.1s linear; /* Skew effect target */
+        }
+
+        .skew-wrapper {
+            transform: skewY(-2deg);
+            margin: 50px 0;
+            padding: 50px 0;
+            background-color: var(--color-bg-secondary);
+        }
+        
+        .skew-content {
+            transform: skewY(2deg); /* Counter skew */
+        }
+
+        /* Input Styles */
+        .form-input {
+            width: 100%;
+            background: none;
+            border: none;
+            border-bottom: 1px solid #444;
+            padding: 15px 0;
+            color: white;
+            font-family: var(--font-body);
+            font-size: 1.2rem;
+            margin-bottom: 30px;
+            transition: border-color 0.3s;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--color-accent);
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background-color: var(--color-accent);
+            color: #000;
+            padding: 20px 40px;
+            font-family: var(--font-display);
+            font-weight: 700;
+            transform: translateY(150%);
+            transition: transform 0.5s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+            z-index: 10000;
+        }
+        
+        .toast.active { transform: translateY(0); }
+
+        /* =========================================
+   RESPONSIVE ENHANCEMENTS
+   ========================================= */
+/* =========================
+   HAMBURGER MENU RESPONSIVENESS
+   ========================= */
+.hamburger {
+    display: none;
+    flex-direction: column;
+    justify-content: space-between;
+    width: 25px;
+    height: 20px;
+    cursor: pointer;
+}
+
+.hamburger div {
+    width: 100%;
+    height: 3px;
+    background-color: #fff;
+    transition: all 0.3s;
+}
+
+/* Hamburger open animation */
+.hamburger.open div:nth-child(1) { transform: rotate(45deg) translate(5px, 5px); }
+.hamburger.open div:nth-child(2) { opacity: 0; }
+.hamburger.open div:nth-child(3) { transform: rotate(-45deg) translate(6px, -6px); }
+
+/* MOBILE NAVIGATION */
+@media (max-width: 900px) {
+    .nav-links {
+        position: fixed;
+        top: 0;
+        right: -100%;
+        width: 250px;
+        height: 100vh;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        background-color: var(--color-bg);
+        gap: 40px;
+        transition: right 0.3s ease-in-out;
+        z-index: 999;
+    }
+
+    .nav-links.active { right: 0; }
+
+    .hamburger { display: flex; }
+}
+
+/* HERO & PRODUCT GRID RESPONSIVENESS */
+@media (max-width: 900px) {
+    .hero h1 { font-size: clamp(2.5rem, 8vw, 4rem); }
+    .hero p { font-size: 1rem; }
+    .product-grid { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 15px; }
+    .product-img-wrap { height: 300px; }
+    .product-details { flex-direction: column; gap: 10px; align-items: flex-start; }
+    .add-btn { opacity: 1; transform: translateX(0); }
+    .marquee-item { font-size: 1.3rem; margin-right: 25px; }
+    .split-section { grid-template-columns: 1fr; }
+    .text-block { padding: 50px 20px; border-right: none; border-bottom: 1px solid #222; }
+}
+
+/* MOBILE / PHONES */
+@media (max-width: 600px) {
+    .hero h1 { font-size: clamp(2rem, 8vw, 3rem); }
+    .hero p { font-size: 0.9rem; }
+    .btn { padding: 10px 25px; font-size: 0.85rem; }
+    .product-grid { grid-template-columns: 1fr; gap: 15px; }
+    .product-img-wrap { height: 250px; }
+    .product-details { flex-direction: column; align-items: flex-start; }
+    .marquee-item { font-size: 1.1rem; margin-right: 20px; }
+    .form-input { font-size: 1rem; padding: 12px 0; }
+    .cursor-dot, .cursor-outline { display: none; }
+    * { cursor: auto; }
+}
+
+/* EXTRA SMALL PHONES */
+@media (max-width: 400px) {
+    .hero h1 { font-size: clamp(1.5rem, 7vw, 2.5rem); }
+    .hero p { font-size: 0.8rem; }
+    .btn { padding: 8px 20px; font-size: 0.8rem; }
+    .product-img-wrap { height: 200px; }
+    .marquee-item { font-size: 1rem; margin-right: 15px; }
+}
+/* Hamburger Menu */
+.hamburger {
+    display: none; /* show only on mobile */
+    flex-direction: column;
+    justify-content: space-between;
+    width: 25px;
+    height: 20px;
+    cursor: pointer;
+    z-index: 1100;
+}
+
+.hamburger span {
+    display: block;
+    height: 3px;
+    background: var(--color-text-main);
+    border-radius: 2px;
+    transition: all 0.3s ease;
+}
+
+/* Animate Hamburger Open */
+.hamburger.open span:nth-child(1) {
+    transform: rotate(45deg) translate(5px, 5px);
+}
+.hamburger.open span:nth-child(2) {
+    opacity: 0;
+}
+.hamburger.open span:nth-child(3) {
+    transform: rotate(-45deg) translate(5px, -5px);
+}
+
+/* Show Hamburger on Mobile */
+@media (max-width: 600px) {
+    .hamburger {
+        display: flex;
+    }
+    .nav-links {
+        position: fixed;
+        top: 0;
+        right: -100%;
+        height: 100vh;
+        width: 70%;
+        background-color: var(--color-bg-secondary);
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 30px;
+        transition: right 0.3s ease;
+        padding-top: 60px;
+    }
+    .nav-links.active {
+        right: 0;
+    }
+}
+
+
+    </style>
+</head>
+
+<body>
+
+    <!-- Custom Cursor -->
+    <div class="cursor-dot" id="cursor-dot"></div>
+    <div class="cursor-outline" id="cursor-outline"></div>
+    <div class="noise-overlay"></div>
+
+    <!-- NAVBAR -->
+    <nav class="navbar" id="navbar">
+        <div class="container nav-container">
+            <a href="#" class="logo" onclick="route('home')">LUMINA<span style="color:var(--color-accent)">.</span></a>
+            <ul class="nav-links">
+                <li><a href="#" class="nav-link" data-target="home">Home</a></li>
+                <li><a href="#" class="nav-link" data-target="shop">Collection</a></li>
+                <li><a href="#" class="nav-link" data-target="about">Story</a></li>
+                <li><a href="#" class="nav-link" data-target="contact">Contact</a></li>
+            </ul>
+        </div>
+    <div class="hamburger">
+    <span></span>
+    <span></span>
+    <span></span>
+</div>
+
+    </nav>
+
+    <main>
+        <!-- HOME PAGE -->
+        <section id="home" class="page-view active">
+            <div class="hero">
+                <img src="https://cdn3.hipicon.com/images/bd/products/2024/02/21/minimal-x-design--minimal-x-gzlk-klf-m--170854817030251.jpg&w=700&h=700" class="hero-bg-img" id="hero-bg" alt="Background">
+                <div class="hero-content">
+                    <h1 class="split-text" data-text="SEE IT DIFFERENT">SEE IT DIFFERENT</h1>
+                    <p style="margin-top: 20px; color: #ccc;">Premium eyewear for the unconventional.</p>
+                    <button class="btn magnetic" onclick="route('shop')" style="margin-top: 30px;">Explore Shop</button>
+                </div>
+            </div>
+
+            <!-- Marquee -->
+            <div class="marquee-container">
+                <div class="marquee-content">
+                    <span class="marquee-item">NEW COLLECTION • AVANT-GARDE DESIGN • PREMIUM CRAFTSMANSHIP • ELECTRIC VIBES • </span>
+                    <span class="marquee-item">NEW COLLECTION • AVANT-GARDE DESIGN • PREMIUM CRAFTSMANSHIP • ELECTRIC VIBES • </span>
+                </div>
+            </div>
+
+            <section class="container">
+                <h2 class="reveal-on-scroll">Featured Drops</h2>
+                <div class="product-grid" id="featured-grid">
+                    <!-- Products injected by JS -->
+                </div>
+            </section>
+        </section>
+
+        <!-- SHOP PAGE -->
+        <section id="shop" class="page-view">
+            <div class="container" style="padding-top: 150px;">
+                <h1 class="reveal-on-scroll" style="margin-bottom: 50px;">The Archive</h1>
+                
+                <!-- Filter Tabs (Stylized) -->
+                <div class="reveal-on-scroll" style="margin-bottom: 50px; display: flex; gap: 20px;">
+                    <button class="btn magnetic" onclick="filterProducts('all', this)">All</button>
+                    <button class="btn magnetic" onclick="filterProducts('sunglasses', this)">Sun</button>
+                    <button class="btn magnetic" onclick="filterProducts('optical', this)">Optical</button>
+                    <button class="btn magnetic" onclick="filterProducts('funky', this)">Experimental</button>
+                </div>
+
+                <div class="product-grid" id="shop-grid">
+                    <!-- Products injected by JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ABOUT PAGE -->
+        <section id="about" class="page-view">
+            <div class="split-section">
+                <div class="image-block reveal-on-scroll" style="background-image: url('https://cdn3.hipicon.com/images/bd/products/2024/02/21/minimal-x-design--minimal-x-gzlk-klf-m--170854780957591.jpg&w=700&h=700')"></div>
+                <div class="text-block">
+                    <h4 style="color: var(--color-accent); margin-bottom: 10px;">The Philosophy</h4>
+                    <h2 class="split-text">WE DON'T DO ORDINARY.</h2>
+                    <p>Lumina X was born from the idea that eyewear should be as expressive as the music you listen to. We blend sharp Italian craftsmanship with street-level attitude.</p>
+                    <p>Every frame is a statement piece designed to distort the mundane reality and refocus on the vibrant details.</p>
+                </div>
+            </div>
+
+            <div class="skew-wrapper">
+                <div class="container skew-content text-center">
+                    <h2 class="reveal-on-scroll">"VISION IS AN ART FORM"</h2>
+                </div>
+            </div>
+
+            <div class="container" style="padding: 100px 20px;">
+                <div class="product-grid">
+                    <div class="text-block" style="border:none; padding: 40px; text-align: left;">
+                        <i class="fas fa-rocket" style="font-size: 3rem; color: var(--color-accent); margin-bottom: 20px;"></i>
+                        <h3>Fast Shipping</h3>
+                        <p>Global delivery from our Milan HQ.</p>
+                    </div>
+                    <div class="text-block" style="border:none; padding: 40px; text-align: left;">
+                        <i class="fas fa-glasses" style="font-size: 3rem; color: var(--color-accent); margin-bottom: 20px;"></i>
+                        <h3>Custom Fit</h3>
+                        <p>Adjustable temples for perfect grip.</p>
+                    </div>
+                    <div class="text-block" style="border:none; padding: 40px; text-align: left;">
+                        <i class="fas fa-shield-alt" style="font-size: 3rem; color: var(--color-accent); margin-bottom: 20px;"></i>
+                        <h3>Lifetime Warranty</h3>
+                        <p>We stand behind our funk.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CONTACT PAGE -->
+        <section id="contact" class="page-view">
+            <div class="container" style="padding-top: 150px; padding-bottom: 100px;">
+                <h1 class="reveal-on-scroll">Get in Touch</h1>
+                
+                <div class="split-section" style="margin-top: 50px; min-height: 60vh;">
+                    <div class="text-block" style="padding-left: 0;">
+                        <p>Have a custom project? Want to stock Lumina? Or just want to say hi?</p>
+                        <br>
+                        <h3 style="color: var(--color-accent)">HQ Location</h3>
+                        <p>12 Electric Avenue<br>Design District, NY 10012</p>
+                        
+                        <form id="contact-form" onsubmit="handleContact(event)" style="margin-top: 50px;">
+                            <input type="text" class="form-input" placeholder="Name" required>
+                            <input type="email" class="form-input" placeholder="Email" required>
+                            <input type="text" class="form-input" placeholder="Subject" required>
+                            <button type="submit" class="btn magnetic">Send Signal</button>
+                        </form>
+                    </div>
+                    <div class="image-block reveal-on-scroll" style="background-image: url('https://images.unsplash.com/photo-1595455938733-3e5a0c5e1c1f?auto=format&fit=crop&w=800&q=80'); opacity: 0.8;"></div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer style="border-top: 1px solid #222; padding: 50px 0; margin-top: 100px;">
+        <div class="container" style="display: flex; justify-content: space-between; align-items: center;">
+            <div class="logo">LUMINA<span>.</span></div>
+            <div style="display: flex; gap: 20px;">
+                <a href="#" style="font-size: 1.5rem;"><i class="fab fa-instagram"></i></a>
+                <a href="#" style="font-size: 1.5rem;"><i class="fab fa-tiktok"></i></a>
+                <a href="#" style="font-size: 1.5rem;"><i class="fab fa-twitter"></i></a>
+            </div>
+            <p style="font-size: 0.8rem;">&copy; 2023 LUMINA X</p>
+        </div>
+    </footer>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast">Added to Cart</div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast">Added to Cart</div>
+
+    <script>
+  const products = [
+            { id: 1, name: "Neon Aviator", price: "$220", cat: "sunglasses", img: "https://m.media-amazon.com/images/I/6134ex795rL._AC_UY1000_.jpg" },
+            { id: 2, name: "Glitch Wayfarer", price: "$190", cat: "funky", img: "https://i.ebayimg.com/images/g/rEwAAOSwE-VeVodR/s-l400.jpg" },
+            { id: 3, name: "Acid Round", price: "$205", cat: "optical", img: "https://static.abbeglasses.com/upload/operationImgs/1673251892043.jpg" },
+            { id: 4, name: "Cyber Shield", price: "$250", cat: "sunglasses", img: "https://i.pinimg.com/564x/72/1f/78/721f7847094ea477f643829fc29e805b.jpg" },
+            { id: 5, name: "Retro Future", price: "$180", cat: "funky", img: "https://eyeshow.fr/media/2024/02/KanyeWest2.jpg" },
+            { id: 6, name: "Minimalist X", price: "$160", cat: "optical", img: "https://sunglassic.com/cdn/shop/files/ridex-gray-green-rectangle-floating-angl-sunglassic.jpg?v=1753942436&width=1600" },
+        ];
+
+        /* =========================================
+           2. RENDER & LOGIC
+           ========================================= */
+        function renderProducts(filter = 'all') {
+            const createCard = (p) => `
+                <div class="product-card reveal-on-scroll" data-cat="${p.cat}">
+                    <div class="product-img-wrap">
+                        <img src="${p.img}" alt="${p.name}">
+                    </div>
+                    <div class="product-details">
+                        <div>
+                            <h3 style="font-size: 1.2rem;">${p.name}</h3>
+                            <span style="color: var(--color-accent)">${p.price}</span>
+                        </div>
+                        <button class="add-btn" onclick="addToCart('${p.name}')">Add</button>
+                    </div>
+                </div>
+            `;
+
+            const filtered = filter === 'all' ? products : products.filter(p => p.cat === filter);
+            const html = filtered.map(createCard).join('');
+            
+            document.getElementById('featured-grid').innerHTML = html;
+            document.getElementById('shop-grid').innerHTML = html;
+            observeScroll();
+        }
+
+        function filterProducts(cat, btn) {
+            // Visual feedback on buttons
+            document.querySelectorAll('.btn').forEach(b => {
+                b.style.borderColor = '#fff';
+                b.style.color = '#fff';
+            });
+            btn.style.borderColor = 'var(--color-accent)';
+            btn.style.color = 'var(--color-accent)';
+            
+            renderProducts(cat);
+        }
+
+        function addToCart(name) {
+            const toast = document.getElementById('toast');
+            toast.innerText = `ADDED: ${name}`;
+            toast.classList.add('active');
+            setTimeout(() => toast.classList.remove('active'), 2000);
+        }
+
+        function handleContact(e) {
+            e.preventDefault();
+            const toast = document.getElementById('toast');
+            toast.innerText = `MESSAGE SENT!`;
+            toast.classList.add('active');
+            setTimeout(() => toast.classList.remove('active'), 2000);
+            e.target.reset();
+        }
+
+        /* =========================================
+           3. ROUTING (SPA)
+           ========================================= */
+        function route(pageId) {
+            window.scrollTo({top: 0, behavior: 'smooth'});
+            document.querySelectorAll('.page-view').forEach(page => {
+                page.classList.remove('active');
+                setTimeout(() => {
+                    if(!page.classList.contains('active')) page.style.display = 'none';
+                }, 500);
+            });
+
+            const target = document.getElementById(pageId);
+            target.style.display = 'block';
+            // Slight delay to allow display:block to apply before adding opacity class
+            setTimeout(() => {
+                target.classList.add('active');
+                observeScroll(); // Re-trigger observers for new content
+                splitTextAnimation(); // Re-trigger text animations
+            }, 50);
+
+            // Nav Active State
+            document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+            const activeLink = document.querySelector(`.nav-link[data-target="${pageId}"]`);
+            if(activeLink) activeLink.classList.add('active');
+        }
+
+        // Nav Click Listeners
+        document.querySelectorAll('.nav-link').forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                const target = link.getAttribute('data-target');
+                route(target);
+            });
+        });
+
+        /* =========================================
+           4. SCROLL & PARALLAX EFFECTS
+           ========================================= */
+        let currentScroll = 0;
+        let isScrolling;
+
+        window.addEventListener('scroll', () => {
+            const scrollTop = window.scrollY;
+            
+            // 1. Parallax Background
+            const heroBg = document.getElementById('hero-bg');
+            if(heroBg) {
+                heroBg.style.transform = `translateY(${scrollTop * 0.5}px)`;
+            }
+
+            // 2. Dynamic Skew Effect (The Funky Part)
+            // Calculates speed of scroll to skew the body/content slightly
+            const scrollSpeed = scrollTop - currentScroll;
+            const skewAmount = Math.max(Math.min(scrollSpeed * 0.1, 5), -5); // Clamp between -5deg and 5deg
+            
+            // Apply skew to the specific "text-block" or "image-block" classes for a cool effect
+            // Or apply to body for a jelly effect (subtle)
+            document.querySelectorAll('.image-block').forEach(el => {
+                el.style.transform = `skewY(${skewAmount * 0.5}deg)`;
+            });
+
+            currentScroll = scrollTop;
+        });
+
+        // Intersection Observer for Reveals
+        const observerOptions = { threshold: 0.15, rootMargin: "0px 0px -50px 0px" };
+        
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('is-visible');
+                    observer.unobserve(entry.target); // Only animate once
+                }
+            });
+        }, observerOptions);
+
+        function observeScroll() {
+            document.querySelectorAll('.reveal-on-scroll').forEach(el => observer.observe(el));
+        }
+
+        /* =========================================
+           5. TEXT ANIMATIONS
+           ========================================= */
+        function splitTextAnimation() {
+            document.querySelectorAll('.split-text').forEach(text => {
+                const str = text.innerText;
+                text.innerHTML = '';
+                [...str].forEach((char, i) => {
+                    const span = document.createElement('span');
+                    span.innerText = char;
+                    span.style.transitionDelay = `${i * 0.03}s`;
+                    text.appendChild(span);
+                });
+                
+                // Simple trigger for demo
+                setTimeout(() => text.classList.add('visible'), 300);
+            });
+        }
+
+        /* =========================================
+           6. CUSTOM CURSOR & MAGNETIC BUTTONS
+           ========================================= */
+        const cursorDot = document.getElementById('cursor-dot');
+        const cursorOutline = document.getElementById('cursor-outline');
+
+        window.addEventListener('mousemove', (e) => {
+            const posX = e.clientX;
+            const posY = e.clientY;
+
+            // Dot follows instantly
+            cursorDot.style.left = `${posX}px`;
+            cursorDot.style.top = `${posY}px`;
+
+            // Outline follows with lag
+            cursorOutline.animate({
+                left: `${posX}px`,
+                top: `${posY}px`
+            }, { duration: 500, fill: "forwards" });
+        });
+
+        // Magnetic Buttons
+        document.querySelectorAll('.magnetic').forEach(btn => {
+            btn.addEventListener('mousemove', (e) => {
+                const rect = btn.getBoundingClientRect();
+                const x = e.clientX - rect.left - rect.width / 2;
+                const y = e.clientY - rect.top - rect.height / 2;
+                
+                btn.style.transform = `translate(${x * 0.3}px, ${y * 0.3}px)`;
+                cursorOutline.classList.add('hovered');
+            });
+
+            btn.addEventListener('mouseleave', () => {
+                btn.style.transform = 'translate(0px, 0px)';
+                cursorOutline.classList.remove('hovered');
+            });
+        });
+
+        // Hover effect for links
+        document.querySelectorAll('a, .add-btn').forEach(link => {
+            link.addEventListener('mouseenter', () => cursorOutline.classList.add('hovered'));
+            link.addEventListener('mouseleave', () => cursorOutline.classList.remove('hovered'));
+        });
+
+        /* =========================================
+           7. INIT
+           ========================================= */
+        window.addEventListener('DOMContentLoaded', () => {
+            renderProducts();
+            splitTextAnimation();
+            observeScroll();
+        });
+const hamburger = document.querySelector('.hamburger');
+const navLinks = document.querySelector('.nav-links');
+
+hamburger.addEventListener('click', () => {
+    navLinks.classList.toggle('active');
+    hamburger.classList.toggle('open');
+});
+
+// Close menu on nav-link click
+document.querySelectorAll('.nav-link').forEach(link => {
+    link.addEventListener('click', () => {
+        if(navLinks.classList.contains('active')) {
+            navLinks.classList.remove('active');
+            hamburger.classList.remove('open');
+        }
+    });
+});
+
+
+    </script>
+</body>
+</html>
